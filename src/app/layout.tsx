@@ -5,7 +5,11 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "react-image-crop/dist/ReactCrop.css";
 import BootstrapClient from "../components/BootstrapClient";
 import localFont from "next/font/local";
+
+import { GlobalContextProvider } from "../context/Store";
 import { ToastContainer } from "react-toastify";
+
+import Navbar from "../components/Navbar";
 
 const timesNewRoman = localFont({
   src: [
@@ -34,7 +38,7 @@ const algerian = localFont({
 
 export const metadata: Metadata = {
   title: "The Little Mango Tree",
-  description: "Inspire by your fashion sense",
+  description: "Inspired by your Fashion Sense",
 };
 
 export default function RootLayout({
@@ -43,26 +47,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${kalpurush.variable} ${timesNewRoman.variable} ${algerian.variable}`}
-      suppressHydrationWarning={true}
-      data-scroll-behavior="smooth"
-    >
-      <body>{children}</body>
-      <ToastContainer
-        position="top-right"
-        autoClose={1500}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss={false}
-        draggable
-        pauseOnHover={false}
-        theme="light"
-      />
-      <BootstrapClient />
+    <html lang="en">
+      <body
+        className={`${kalpurush.variable} ${timesNewRoman.variable} ${algerian.variable}`}
+        suppressHydrationWarning={true}
+        lang="en"
+        data-scroll-behavior="smooth"
+      >
+        <GlobalContextProvider>
+          <Navbar />
+          <div className="my-3">{children}</div>
+          <ToastContainer
+            position="top-right"
+            autoClose={1500}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss={false}
+            draggable
+            pauseOnHover={false}
+            theme="light"
+          />
+          <BootstrapClient />
+        </GlobalContextProvider>
+      </body>
     </html>
   );
 }

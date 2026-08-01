@@ -247,6 +247,72 @@ td {
   }
 }
 
+.tlmt-navbar {
+  background: linear-gradient(135deg, #fffdf9 0%, #fff4e8 100%);
+  border-bottom: 1px solid rgba(148, 91, 31, 0.18);
+}
+
+.tlmt-logo-wrapper {
+  width: 58px;
+  height: 58px;
+  background: #ffffff;
+}
+
+.tlmt-logo {
+  object-fit: cover;
+}
+
+.tlmt-brand-name {
+  font-family: var(--font-algerian);
+  font-size: 1.05rem;
+  color: #8b3d00;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+}
+
+.tlmt-brand-tag {
+  font-family: var(--font-timesNewRoman);
+  color: #5a4a3d;
+  letter-spacing: 0.03em;
+}
+
+.tlmt-navbar .nav-link {
+  color: #5f3a16;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.tlmt-navbar .nav-link:hover,
+.tlmt-navbar .nav-link:focus {
+  color: #8b3d00;
+  background: rgba(255, 237, 215, 0.95);
+}
+
+.tlmt-navbar .navbar-toggler {
+  color: #8b3d00;
+}
+
+.tlmt-navbar .navbar-toggler:focus {
+  box-shadow: none;
+}
+
+@media (max-width: 991.98px) {
+  .tlmt-navbar .navbar-collapse {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(148, 91, 31, 0.15);
+  }
+
+  .tlmt-navbar .nav-item {
+    width: 100%;
+  }
+
+  .tlmt-navbar .btn {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+}
+
 nav li:hover {
   transform: translateY(5px);
   font-size: 18px;
