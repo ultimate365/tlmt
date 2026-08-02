@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@react-pdf/renderer"],
+  transpilePackages: ["@react-pdf/renderer", "@msg91comm/sendotp-sdk"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "firebasestorage.googleapis.com" },

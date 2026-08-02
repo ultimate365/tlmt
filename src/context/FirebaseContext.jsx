@@ -1,30 +1,23 @@
-import { initializeApp } from "firebase/app";
-import {
-  createUserWithEmailAndPassword,
-  deleteUser,
-  getAuth,
-} from "firebase/auth";
+"use client";
+
+import { createUserWithEmailAndPassword, deleteUser } from "firebase/auth";
 import { createContext, useContext } from "react";
-import { getDatabase, set, ref } from "firebase/database";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { set, ref } from "firebase/database";
+import {
+  doc,
+  deleteDoc,
+  getDoc,
+  runTransaction,
+  serverTimestamp,
+} from "firebase/firestore";
+import {
+  getDownloadURL,
+  ref as storageRef,
+  uploadBytes,
+} from "firebase/storage";
 
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_AUTH_DOMAIN,
-  databaseURL: process.env.NEXT_PUBLIC_DATABASE_URL,
-  projectId: process.env.NEXT_PUBLIC_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_APP_ID,
-  measurementId: process.env.NEXT_PUBLIC_MEASUREMENT_ID,
-};
+import { database, firebaseAuth, firestore, storage } from "@/lib/firebase";
 
-const firebaseApp = initializeApp(firebaseConfig);
-export const firebaseAuth = getAuth(firebaseApp);
-export const firestore = getFirestore(firebaseApp);
-export const storage = getStorage(firebaseApp);
-const database = getDatabase(firebaseApp);
 const FirebaseContext = createContext(null);
 export const useFirebase = () => useContext(FirebaseContext);
 export const FirebaseProvider = (props) => {
@@ -39,9 +32,97 @@ export const FirebaseProvider = (props) => {
   const deleteData = (email) => {
     return deleteUser(email);
   };
+
+  const getUserByPhone = async (phone) => {
+    const userSnapshot = await getDoc(doc(firestore, "users", phone));
+    return userSnapshot.exists() ? userSnapshot.data() : null;
+  };
+
+  const registerUserProfile = async ({
+    name,
+    phone,
+    email = "",
+    userType = "customer",
+    desig = "customer",
+    disabled = false,
+    empid = "",
+    id = "",
+    photoName = "",
+    customerID = "",
+    url = "",
+  }) => {
+    const userRef = doc(firestore, "users", phone);
+    await runTransaction(firestore, async (transaction) => {
+      const existingUser = await transaction.get(userRef);
+      if (existingUser.exists()) {
+        throw new Error("A profile with this mobile number already exists.");
+      }
+      transaction.set(userRef, {
+        name: name.trim(),
+        phone,
+        email: email.trim().toLowerCase(),
+        userType,
+        desig,
+        disabled,
+        empid,
+        id,
+        photoName,
+        customerID,
+        url,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+  };
+
+  const uploadUserPhoto = async ({ file, userId }) => {
+    if (!file) {
+      return { url: "", photoName: "" };
+    }
+
+    try {
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const photoRef = storageRef(
+        storage,
+        `users/${userId}/${Date.now()}-${safeFileName}`,
+      );
+      await uploadBytes(photoRef, file, { contentType: file.type });
+      return {
+        url: await getDownloadURL(photoRef),
+        photoName: file.name,
+      };
+    } catch (error) {
+      console.error("Unable to upload profile photo:", error);
+      return { url: "", photoName: "" };
+    }
+  };
+
+  const verifyEmailOTP = async ({ email, otp }) => {
+    const otpRef = doc(firestore, "otps", otp);
+    const otpSnapshot = await getDoc(otpRef);
+    if (!otpSnapshot.exists()) return false;
+
+    const otpData = otpSnapshot.data();
+    const isValid =
+      otpData.email?.toLowerCase() === email.trim().toLowerCase() &&
+      otpData.code === otp &&
+      Number(otpData.expiresIn) > Date.now();
+    if (isValid || Number(otpData.expiresIn) <= Date.now()) {
+      await deleteDoc(otpRef);
+    }
+    return isValid;
+  };
   return (
     <FirebaseContext.Provider
-      value={{ signupUserWithEmailAndPass, putData, deleteData }}
+      value={{
+        signupUserWithEmailAndPass,
+        putData,
+        deleteData,
+        getUserByPhone,
+        registerUserProfile,
+        uploadUserPhoto,
+        verifyEmailOTP,
+      }}
     >
       {props.children}
     </FirebaseContext.Provider>

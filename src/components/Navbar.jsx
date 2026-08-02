@@ -1,6 +1,9 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { deleteAllCookies } from "../modules/encryption";
+import { emptyUser, initialSessionState, useGlobalContext } from "../context/Store";
 import logo from "../images/tlmt.jpg";
 
 const navItems = [
@@ -11,6 +14,20 @@ const navItems = [
 ];
 
 export default function Navbar() {
+  const router = useRouter();
+  const { state, USER, setState, setUSER, setStateArray, setStateObject } = useGlobalContext();
+  const isLoggedIn = Boolean(state?.loggedIn && USER?.phone);
+  const displayName = USER?.name?.trim().split(" ")[0] || "Account";
+
+  const logout = () => {
+    deleteAllCookies();
+    setState(initialSessionState);
+    setUSER(emptyUser);
+    setStateArray([]);
+    setStateObject({});
+    router.replace("/login");
+  };
+
   return (
     <nav className="navbar navbar-expand-lg tlmt-navbar sticky-top shadow-sm">
       <div className="container">
@@ -57,15 +74,14 @@ export default function Navbar() {
                 </a>
               </li>
             ))}
-            <li className="nav-item ms-lg-2">
-              <a
-                className="btn btn-outline-dark rounded-pill px-3"
-                href="#contact"
-              >
-                <i className="bi bi-calendar-check me-2"></i>
-                Appointment
-              </a>
-            </li>
+            {isLoggedIn ? <>
+              <li className="nav-item"><a className="nav-link px-3 py-2 rounded-pill" href="/dashboard"><i className="bi bi-grid-1x2 me-2" />Dashboard</a></li>
+              <li className="nav-item ms-lg-2"><span className="nav-link px-3 py-2"><i className="bi bi-person-circle me-2" />Hi, {displayName}</span></li>
+              <li className="nav-item"><button type="button" onClick={logout} className="btn btn-outline-danger rounded-pill px-3"><i className="bi bi-box-arrow-right me-2" />Logout</button></li>
+            </> : <>
+              <li className="nav-item"><a className="nav-link px-3 py-2 rounded-pill" href="/login">Login</a></li>
+              <li className="nav-item ms-lg-2"><a className="btn btn-outline-dark rounded-pill px-3" href="#contact"><i className="bi bi-calendar-check me-2"></i>Appointment</a></li>
+            </>}
           </ul>
         </div>
       </div>
